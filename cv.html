@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+    <meta name="author" content="Bill Chen">
+    <title>Bill Chen</title>
+
+    <link href="figs/icon.svg" rel="icon">
+    <link href="figs/icon.svg" rel="apple-touch-icon">
+
+    <link href="bootstrap/bootstrap.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+  </head>
+
+  <body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar fixed-top navbar-expand-md">
+      <div class="container">
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <img src="figs/list.svg" alt="menu" width="30px">
+        </button>
+        <div class="collapse navbar-collapse justify-content-center" id="navbarSupportedContent">
+          <ul class="navbar-nav">
+            <a class="nav-link" href="index.html">Home</a>
+            <a class="nav-link" href="research.html">Research</a>
+            <a class="nav-link" href="publications.html">Publications</a>
+            <a class="nav-link active" aria-current="page" href="cv.html">CV</a>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div id="cv" class="first_section">
+      <div class="container">
+        <div class="col-lg-8 offset-lg-2">
+          <h1>Bill's CV</h1>
+          <p>
+            Below is a one-page summary. Click here to download the <a rel="noopener noreferrer" target="_blank" href="files/CV_YingtianChen.pdf">full CV</a>.
+          </p>
+
+          <div class="cv-viewer">
+            <div id="cv-page" class="cv-page">
+              <p id="cv-loading" class="cv-loading">Loading preview&hellip;</p>
+              <canvas id="cv-canvas" aria-label="One-page CV of Bill Chen"></canvas>
+              <div id="cv-links" class="cv-links"></div>
+            </div>
+            <div id="cv-fallback" hidden>
+              <iframe id="cv-frame" class="cv-frame" title="One-page CV of Bill Chen"></iframe>
+              <p>
+                <small class="text-muted">
+                  Preview not showing? Click here to download the <a rel="noopener noreferrer" target="_blank" href="files/CV_YingtianChen_onepage.pdf">one-page CV</a> or the <a rel="noopener noreferrer" target="_blank" href="files/CV_YingtianChen.pdf">full CV</a>.
+                </small>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="copyrights" class="mt-auto">
+      <div class="container">
+        <div class="col-lg-8 offset-lg-2">
+          <p>&copy; 2020 &mdash; <span id="year"></span> Bill Chen</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="bootstrap/bootstrap.js"></script>
+    <script>
+      document.getElementById("year").innerHTML = new Date().getFullYear();
+    </script>
+
+    <!-- Render the one-page CV with PDF.js so it looks the same on every device, including phones.
+         If that fails or stalls, fall back to the browser's built-in PDF viewer. -->
+    <script type="module">
+      const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+      const PDF_URL = "files/CV_YingtianChen_onepage.pdf";
+
+      const pageBox = document.getElementById("cv-page");
+      const loading = document.getElementById("cv-loading");
+      const canvas = document.getElementById("cv-canvas");
+      const linkLayer = document.getElementById("cv-links");
+      const fallback = document.getElementById("cv-fallback");
+      const frame = document.getElementById("cv-frame");
+
+      let settled = false;
+
+      function showFallback(reason) {
+        if (settled) return;
+        settled = true;
+        console.warn("CV preview: falling back to the built-in PDF viewer.", reason);
+        pageBox.hidden = true;
+        frame.src = PDF_URL + "#view=FitH";
+        fallback.hidden = false;
+      }
+
+      const timer = setTimeout(() => showFallback("timed out"), 15000);
+
+      async function main() {
+        const pdfjsLib = await import(PDFJS + "pdf.min.mjs");
+        // Run the PDF parser on the page itself rather than in a cross-origin worker:
+        // the CV is a single page, and this avoids worker loading problems in some browsers.
+        globalThis.pdfjsWorker = await import(PDFJS + "pdf.worker.min.mjs");
+
+        const data = await (await fetch(PDF_URL)).arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data }).promise;
+        const page = await pdf.getPage(1);
+        const annotations = await page.getAnnotations();
+
+        let renderTask = null;
+        let lastWidth = 0;
+
+        async function render() {
+          const width = pageBox.clientWidth;
+          if (!width || width === lastWidth) return;
+          lastWidth = width;
+
+          const base = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: width / base.width });
+          const ratio = window.devicePixelRatio || 1;
+
+          if (renderTask) renderTask.cancel();
+          canvas.width = Math.floor(viewport.width * ratio);
+          canvas.height = Math.floor(viewport.height * ratio);
+          canvas.style.width = viewport.width + "px";
+          canvas.style.height = viewport.height + "px";
+
+          renderTask = page.render({
+            canvasContext: canvas.getContext("2d"),
+            viewport,
+            transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : null,
+          });
+          try { await renderTask.promise; } catch (e) { if (e?.name !== "RenderingCancelledException") throw e; }
+
+          // Keep the hyperlinks in the PDF clickable
+          linkLayer.replaceChildren();
+          for (const a of annotations) {
+            if (a.subtype !== "Link" || !a.url) continue;
+            const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(a.rect);
+            const link = document.createElement("a");
+            link.href = a.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.title = a.url;
+            link.style.left = Math.min(x1, x2) + "px";
+            link.style.top = Math.min(y1, y2) + "px";
+            link.style.width = Math.abs(x2 - x1) + "px";
+            link.style.height = Math.abs(y2 - y1) + "px";
+            linkLayer.appendChild(link);
+          }
+        }
+
+        await render();
+        if (settled) return;  // the fallback already took over
+        settled = true;
+        clearTimeout(timer);
+        loading.remove();
+        new ResizeObserver(() => render()).observe(pageBox);
+      }
+
+      main().catch(showFallback);
+    </script>
+
+  </body>
+</html>

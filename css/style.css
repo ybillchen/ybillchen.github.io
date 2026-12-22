@@ -283,3 +283,50 @@ h1 .lang-zh { font-family: 'LXGWWenKai', 'KaiTi', 'STKaiti', '楷体', serif; }
   object-fit: cover;
   border-radius: 20px;
 }
+/* CV viewer */
+
+.cv-viewer {
+  margin-top: 20px;
+  margin-bottom: 40px;
+}
+
+.cv-page {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.cv-page canvas {
+  display: block;
+}
+
+.cv-links a {
+  position: absolute;
+  display: block;
+}
+
+.cv-links a:hover {
+  background-color: rgba(203, 60, 111, 0.12);
+}
+
+.cv-loading {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: gray;
+  transform: translateY(-50%);
+}
+
+.cv-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8.5 / 11;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
