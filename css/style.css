@@ -330,3 +330,87 @@ h1 .lang-zh { font-family: 'LXGWWenKai', 'KaiTi', 'STKaiti', '楷体', serif; }
   border: 1px solid #ddd;
   border-radius: 4px;
 }
+
+/* foldable research cards */
+
+/* same look as the news box on the home page, but white so figures with white backgrounds blend in */
+.research-card {
+  padding: 15px 20px;
+  border: 1px solid #f0c8d7;
+  border-left: 4px solid #cb3c6f;
+  border-radius: 10px;
+  background-color: white;
+}
+
+.research-card .card-title {
+  margin-bottom: 0;
+}
+
+.research-more {
+  margin-top: 12px;
+}
+
+.research-toggle-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f0c8d7;
+  text-align: center;
+}
+
+.research-toggle[aria-expanded="true"] .news-caret {
+  transform: rotate(180deg);
+}
+
+/* representative figure for each research group */
+
+.group-figure {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.figure-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px dashed #e3a5bb;
+  border-radius: 10px;
+  background-color: #fdf1f5;
+  color: #cb3c6f;
+}
+
+.group-figure img {
+  display: block;
+  margin: 0 auto;
+  max-height: 420px;
+}
+
+
+/* Narrow screens (columns stacked): figure fills the card width, caption goes below it */
+@media (max-width: 991.98px) {
+  .research-more .research-text {
+    display: contents;
+  }
+
+  .research-more .research-text > * {
+    width: 100%;
+    padding-left: calc(var(--bs-gutter-x) * 0.5);
+    padding-right: calc(var(--bs-gutter-x) * 0.5);
+  }
+
+  .research-more .research-figure {
+    order: 1;
+  }
+
+  .research-more .research-caption {
+    order: 2;
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .research-more .research-figure img {
+    float: none;
+    width: 100%;
+  }
+}
