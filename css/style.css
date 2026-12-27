@@ -333,8 +333,10 @@ h1 .lang-zh { font-family: 'LXGWWenKai', 'KaiTi', 'STKaiti', '楷体', serif; }
 
 /* foldable research cards */
 
-/* same look as the news box on the home page, but white so figures with white backgrounds blend in */
-.research-card {
+/* same look as the news box on the home page, but white so figures with white backgrounds blend in;
+   also used for the "Prospective students" box on the home page */
+.research-card,
+#students.card {
   padding: 15px 20px;
   border: 1px solid #f0c8d7;
   border-left: 4px solid #cb3c6f;
@@ -343,6 +345,15 @@ h1 .lang-zh { font-family: 'LXGWWenKai', 'KaiTi', 'STKaiti', '楷体', serif; }
 }
 
 .research-card .card-title {
+  margin-bottom: 0;
+}
+
+#students h3 {
+  margin-bottom: 10px;
+}
+
+/* last English and Chinese paragraphs (only one of the pair is shown) */
+#students p:nth-last-child(-n+2) {
   margin-bottom: 0;
 }
 
@@ -412,5 +423,32 @@ h1 .lang-zh { font-family: 'LXGWWenKai', 'KaiTi', 'STKaiti', '楷体', serif; }
   .research-more .research-figure img {
     float: none;
     width: 100%;
+  }
+}
+
+/* Stacked layout (narrower than 992px): card figures are 60% of the card width and the
+   home-page portrait is 60% of its column, but never narrower than 300px (capped at the
+   full width, so on phones they fill the card), and centered. The figure column carries
+   the row gutter as padding, so it is 60% of the card content plus that gutter. Each
+   caption gets the same width as its figure so their left and right edges line up. */
+@media (max-width: 991.98px) {
+  .research-more .research-figure,
+  .research-more .research-caption {
+    width: calc(max(0.6 * (100% - var(--bs-gutter-x)), 300px) + var(--bs-gutter-x));
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .research-more .research-figure img {
+    display: block;
+    width: 100%;
+  }
+
+  .profile-photo {
+    display: block;
+    width: max(60%, 300px);
+    max-width: 100%;
+    margin: 0 auto;
   }
 }
